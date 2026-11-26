@@ -10,25 +10,22 @@ function vid(url: string, key: string, date: string, text: string): MediaItem {
 }
 
 describe('planTweets', () => {
-  it('같은 그룹은 상한(4개)씩 끊어 타래로 나간다', () => {
+  it('상한 안이면 한 그룹은 한 트윗에 다 들어간다', () => {
     const items: MediaItem[] = ['a', 'b', 'c', 'd', 'e'].map(u =>
       img(u, 'g1', '2022-07-14', '220714 생일'));
     const tweets = planTweets(items);
-    expect(tweets).toHaveLength(2);
-    expect(tweets[0].mediaUrls).toEqual(['a', 'b', 'c', 'd']);
-    expect(tweets[1].mediaUrls).toEqual(['e']);
+    expect(tweets).toHaveLength(1);
+    expect(tweets[0].mediaUrls).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(tweets[0].text).toBe('220714 생일\n\n#그해오늘');
-    // 나뉘어도 같은 그룹이라 postThread가 타래로 이어 붙인다
-    expect(tweets[0].groupKey).toBe(tweets[1].groupKey);
   });
 
-  it('클립이 많아도 상한 단위로만 끊는다 (18개 → 4+4+4+4+2)', () => {
-    const urls = Array.from({ length: 18 }, (_, i) => `u${i}`);
+  it('상한(20개)을 넘으면 끊되 같은 그룹이라 타래로 이어진다 (23개 → 20+3)', () => {
+    const urls = Array.from({ length: 23 }, (_, i) => `u${i}`);
     const items: MediaItem[] = urls.map(u => vid(u, 'g1', '2025-11-27', '251127'));
     const tweets = planTweets(items);
-    expect(tweets.map(t => t.mediaUrls.length)).toEqual([4, 4, 4, 4, 2]);
+    expect(tweets.map(t => t.mediaUrls.length)).toEqual([20, 3]);
     expect(tweets.every(t => t.groupKey === 'g1')).toBe(true);
-    expect(MAX_MEDIA_PER_TWEET).toBe(4);
+    expect(MAX_MEDIA_PER_TWEET).toBe(20);
   });
 
   it('maxMedia를 넘기면 그 값으로 나눈다', () => {
