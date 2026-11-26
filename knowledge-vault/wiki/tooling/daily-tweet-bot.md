@@ -23,7 +23,7 @@ updated: 2026-09-18
 | `date.ts` | `getKstDateString`, `msUntilKstMidnight` |
 | `fetch.ts` | `fetchAllRows` — Supabase 기본 1000행 제한을 페이지네이션으로 회피 |
 | `normalize.ts` | 콘텐츠 → `MediaItem` 정규화, `isR2Url` |
-| `group.ts` | `planTweets` — `groupKey`별로 묶어 트윗당 미디어 최대 20개 (`MAX_MEDIA_PER_TWEET`) |
+| `group.ts` | `planTweets` — `groupKey`별로 묶어 트윗당 미디어 4개씩 (`MAX_MEDIA_PER_TWEET`) |
 | `text.ts` | 캡션 규칙 + `#그해오늘` 해시태그 |
 | `platform.ts` | 상위 영상 플랫폼 → 한글 라벨 |
 | `r2.ts` | R2 다운로드, `urlToKey` |
@@ -57,13 +57,18 @@ updated: 2026-09-18
 
 ## 트윗당 미디어 개수
 
-X가 **2026-11-12에 게시물당 미디어 상한을 4개 → 20개**로 올렸다(사진·영상 합산). `group.ts`의
-`MAX_MEDIA_PER_TWEET = 20`이 그 값이고, 넘치면 스레드로 이어진다.
+`group.ts`의 `MAX_MEDIA_PER_TWEET = 4`. 한 그룹을 4개씩 끊고, 끊긴 조각들은 같은 `groupKey`라
+`postThread`가 타래로 이어 붙인다. **그룹을 나누는 건 `groupKey`가 하는 일이고, 이 값은
+한 그룹을 몇 개씩 끊을지만 정한다.**
 
-다만 docs.x.com은 아직 "4 photos, 1 GIF, 1 video"로 남아 있어 API가 정말 20개를 받는지는
-문서로 확인되지 않았다. 그래서 `postThread`가 **4개 이상 보냈는데 4xx(400·403·422)가 오면
-`MEDIA_FALLBACK_CHUNK = 4`개씩 쪼개 스레드로 다시 올린다.** 업로드된 `media_id`를 그대로
-재사용하므로 다시 올릴 필요는 없다. 4개 이하 실패와 5xx·401은 쪼개도 안 풀리므로 재시도하지 않는다.
+X가 2026-11-12에 게시물당 상한을 4개 → 20개로 올려서 20으로 올려봤지만(2.1.2),
+**2026-11-27 게시에서 영상 18개가 한 트윗에 뭉쳐 나가 읽기 어려웠다.** 같은 영상의 클립은
+타래로 이어 보이는 쪽이 의도였으므로 4로 되돌렸다(2.1.3). X API는 18개를 거절하지 않았다 —
+받아주긴 하지만 보기가 나쁘다.
+
+`postThread`에는 **4개를 넘겨 보냈는데 4xx(400·403·422)가 오면 `MEDIA_FALLBACK_CHUNK = 4`개씩
+쪼개 다시 올리는** 폴백이 남아 있다. 지금 상한이 4라 평소엔 걸리지 않고, 나중에 상한을
+다시 올릴 때를 위한 보호 장치다.
 
 ## 스케줄
 
