@@ -309,6 +309,7 @@ export default function Calendar() {
           originFor={() => null}
           closing={story.closing}
           onClose={() => setStory(s => (s ? { ...s, closing: true } : s))}
+          onOpenVideo={id => { setStory(s => (s ? { ...s, closing: true } : s)); openDetail(id); }}
           onExited={() => setStory(s => (s?.id === story.id ? null : s))}
         />
       )}

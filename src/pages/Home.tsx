@@ -342,6 +342,7 @@ export default function Home() {
           originFor={storyOrigin}
           closing={viewer.closing}
           onClose={closeStory}
+          onOpenVideo={id => openDetail(id, ['s'])}
           onExited={() => setViewer(v => (v?.id === viewer.id ? null : v))}
         />
       )}
