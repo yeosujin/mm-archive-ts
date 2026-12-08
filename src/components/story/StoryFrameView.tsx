@@ -85,9 +85,10 @@ const SourceChip = ({ post }: { post: Post }) => (
 function BottomCaption({ frame, onMore }: { frame: StoryFrame; onMore: () => void }) {
   const { title, date } = frameCaption(frame);
   const post = frame.kind === 'post' && frame.media ? frame.post : null;
-  // 모먼트는 오른쪽 아래 저장 버튼 자리를 비운다
+  // 영상 보기 버튼이 있는 모먼트는 오른쪽 아래 버튼 자리를 비운다
+  const hasSide = frame.kind === 'moment' && !!(frame.moment.video_id ?? frame.video?.id);
   return (
-    <div className={frame.kind === 'moment' ? 'st-cap has-side' : 'st-cap'}>
+    <div className={hasSide ? 'st-cap has-side' : 'st-cap'}>
       {post && <SourceChip post={post} />}
       {title && <p className="st-cap-title">{title}</p>}
       {date && <p className="st-cap-date">{date}</p>}

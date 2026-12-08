@@ -402,6 +402,10 @@
   padding: calc(env(safe-area-inset-top) + 76px) 16px calc(env(safe-area-inset-bottom) + 110px);
   overflow-y: hidden;
   background: linear-gradient(180deg, #1b1630, #0d0d10);
+  /* 스크롤 컨테이너라 스테이지의 touch-action: none이 여기까지 닿지 않는다 — 터치가 브라우저 스크롤로 넘어가
+     pointercancel이 나서 스와이프·내려 닫기가 끊기고, 이미지 말풍선은 길게 누르면 끌기·메뉴가 뜬다.
+     다른 프레임의 미디어(.st-media·.st-bg)처럼 제스처 층(.st-stage)이 직접 받게 한다. 스크롤은 뷰어가 코드로 내린다 */
+  pointer-events: none;
 }
 
 .st-chat-who {

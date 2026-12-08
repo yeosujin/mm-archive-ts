@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import type { StoryFrame, StoryYear } from '../lib/onThisDayStory';
 import { contentKey, frameDurationMs, frameMedia } from '../lib/onThisDayStory';
-import { CloseIcon, VolumeOnIcon, VolumeOffIcon, ShareIcon, PlayIcon } from './Icons';
+import { CloseIcon, VolumeOnIcon, VolumeOffIcon, VideoIcon, PlayIcon } from './Icons';
 import { requestPlay, release } from '../lib/videoPlaybackCoordinator';
-import { shareOrDownloadVideo } from '../lib/shareVideo';
 import { getSessionSoundOn, setSessionSoundOn } from '../lib/viewerSound';
 import { useStoryGestures } from '../hooks/useStoryGestures';
 import { useData } from '../hooks/useData';
@@ -30,6 +29,8 @@ interface Props {
   closing: boolean;
   /** 닫기 요청 (URL에서 뺀다) */
   onClose: () => void;
+  /** 모먼트 프레임의 '영상 보기' — 그 모먼트의 영상 상세를 연다 (스토리는 닫힌다) */
+  onOpenVideo: (videoId: string) => void;
   /** 닫는 애니메이션이 끝남 — 이제 내려도 된다 */
   onExited: () => void;
 }
@@ -139,7 +140,7 @@ function upcoming(years: StoryYear[], at: { yi: number; fi: number } | null): { 
 
 const frameAt = (years: StoryYear[], at: { yi: number; fi: number } | null) => (at ? years[at.yi]?.frames[at.fi] : undefined);
 
-export default function StoryViewer({ years, startYear, startFrame = 0, autoStarted, originFor, closing, onClose, onExited }: Props) {
+export default function StoryViewer({ years, startYear, startFrame = 0, autoStarted, originFor, closing, onClose, onOpenVideo, onExited }: Props) {
   const { memberSettings } = useData();
   const [pos, setPos] = useState<Pos>(() => {
     const yi = Math.max(0, years.findIndex(y => y.year === startYear));
@@ -154,7 +155,6 @@ export default function StoryViewer({ years, startYear, startFrame = 0, autoStar
   // 음소거로도 재생이 막힌 경우(저전력 모드 등) 가운데 재생 버튼
   const [blocked, setBlocked] = useState(false);
   const [loading, setLoading] = useState(() => hasMedia(years[pos.yi]?.frames[pos.fi]));
-  const [downloading, setDownloading] = useState(false);
   // 그려 둔 프레임(지금·다음·남겨 둔 앞)의 미디어 준비 단계
   const [ready, setReady] = useState<ReadonlyMap<string, FrameReady>>(() => new Map());
   // 넘긴 프레임이 뜰 때까지 아래에 남겨 두는 앞 프레임
@@ -542,15 +542,9 @@ export default function StoryViewer({ years, startYear, startFrame = 0, autoStar
     if (videoRef.current) videoRef.current.muted = !on;
   };
 
-  const handleSave = async () => {
-    if (downloading || frame?.kind !== 'moment') return;
-    try {
-      setDownloading(true);
-      await shareOrDownloadVideo(frame.moment.tweet_url);
-    } finally {
-      setDownloading(false);
-    }
-  };
+  // 영상 상세로 — 상위 영상이 없는 독립 모먼트는 버튼을 두지 않는다
+  const videoId = frame?.kind === 'moment' ? frame.moment.video_id ?? frame.video?.id : undefined;
+  const openVideo = () => { if (videoId) onOpenVideo(videoId); };
 
   const playBlocked = () => {
     setBlocked(false);
@@ -641,10 +635,10 @@ export default function StoryViewer({ years, startYear, startFrame = 0, autoStar
           </div>
         </div>
 
-        {frame.kind === 'moment' && (
+        {videoId && (
           <div className="st-side">
-            <button type="button" className="st-btn" onClick={handleSave} disabled={downloading} aria-label="저장">
-              {downloading ? <span className="st-btn-spinner" /> : <ShareIcon size={24} />}
+            <button type="button" className="st-btn" onClick={openVideo} aria-label="영상 보기">
+              <VideoIcon size={24} />
             </button>
           </div>
         )}
