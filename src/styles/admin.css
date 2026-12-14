@@ -1496,14 +1496,28 @@
   border-bottom: none;
 }
 
-.searchable-select-option:hover {
+/* 터치 기기는 마지막에 누른 항목의 :hover가 풀리지 않아 여러 개가 칠해져 보인다 — 마우스가 있을 때만 hover를 쓴다 */
+@media (hover: hover) {
+  .searchable-select-option:hover {
+    background: var(--bg-secondary);
+  }
+}
+
+.searchable-select-option:active {
   background: var(--bg-secondary);
 }
 
+/* 선택은 하나뿐 — 배경만이 아니라 왼쪽 줄과 체크로도 구분한다 */
 .searchable-select-option.selected {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.searchable-select-option.selected::after {
+  content: '✓';
+  margin-left: auto;
 }
 
 .searchable-select-empty {
