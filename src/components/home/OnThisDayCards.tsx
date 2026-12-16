@@ -193,7 +193,10 @@ export default function OnThisDayCards({ years, label, paused, liftCard = null, 
       <div ref={railRef} className="hm-cards" onScroll={handleScroll}>
         {groups.map(({ year: y, contents }) => (
           <div key={y.year} className="hm-otd-year" role="group" aria-label={`${y.year}년`}>
-            <span className="hm-otd-yh">{y.label ?? `${y.year}년 · ${y.yearsAgo > 0 ? `${y.yearsAgo}년 전` : '올해'}`}</span>
+            {/* 대체 날은 해 이름이 위 문구와 같아 다시 적지 않는다 */}
+            {y.label !== label && (
+              <span className="hm-otd-yh">{y.label ?? `${y.year}년 · ${y.yearsAgo > 0 ? `${y.yearsAgo}년 전` : '올해'}`}</span>
+            )}
             <div className="hm-otd-row">
               {contents.map(({ content: c, index: i }) => {
                 const first = c.frames[0];
