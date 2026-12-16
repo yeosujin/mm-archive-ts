@@ -4,7 +4,7 @@ status: stable
 enforcement: must
 tags: [tooling, deploy]
 created: 2026-07-24
-updated: 2026-10-30
+updated: 2026-12-16
 ---
 
 # 배포
@@ -41,6 +41,14 @@ feature/develop 브랜치 푸시에는 개입하지 않는다.
 
 - 머지·푸시 중 충돌이 나면 임의로 해결하지 말고 멈춘다
 - 배포 후 확인은 서비스워커 때문에 새로고침 두 번 → [[pwa-setup]]
+
+## 도메인 이전 (2026-12)
+
+`mmemory.cloud`가 만료돼 `mmemory.date`로 옮긴다. 배포는 하나이고 `src/lib/domainMove.ts`가 접속 주소와 시각으로 화면을 고른다.
+
+- Vercel에는 새 도메인을 **추가만** 한다. 옛 도메인에 redirect를 걸면 안내 화면이 안 보인다
+- `?move=notice`, `?move=moved`로 미리 본다
+- 옛 도메인이 만료되면 `domainMove.ts`, `MovedScreen.tsx`, `domain-move.css`와 호출부를 지운다
 
 ## 관련
 - [[git-and-version]] · [[vercel]] · [[pwa-setup]] · [[stack]]
