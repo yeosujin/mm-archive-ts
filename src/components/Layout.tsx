@@ -9,15 +9,22 @@ export interface LayoutContext {
   headerSlot: HTMLDivElement | null;
 }
 
-// 상단 글자 탭
+// 하단 탭. 사진·글은 한 탭이고 그 안에서 상단 탭(SUB_TABS)으로 나뉜다
 const TABS = [
-  { to: '/', label: '홈', end: true, preload: undefined },
-  { to: '/videos', label: '모먼트', end: false, preload: () => import('../pages/Videos') },
-  { to: '/posts', label: '포스트', end: false, preload: () => import('../pages/Posts') },
-  { to: '/photos', label: '사진', end: false, preload: () => import('../pages/Photos') },
-  { to: '/episodes', label: '에피소드', end: false, preload: () => import('../pages/Episodes') },
-  { to: '/calendar', label: '캘린더', end: false, preload: () => import('../pages/Calendar') },
+  { to: '/', label: '홈', match: ['/'], preload: undefined },
+  { to: '/videos', label: '모먼트', match: ['/videos', '/moments'], preload: () => import('../pages/Videos') },
+  { to: '/photos', label: '사진·글', match: ['/photos', '/posts'], preload: () => import('../pages/Photos') },
+  { to: '/episodes', label: '에피소드', match: ['/episodes'], preload: () => import('../pages/Episodes') },
+  { to: '/calendar', label: '캘린더', match: ['/calendar'], preload: () => import('../pages/Calendar') },
 ];
+
+const SUB_TABS = [
+  { to: '/photos', label: '사진', preload: () => import('../pages/Photos') },
+  { to: '/posts', label: '포스트', preload: () => import('../pages/Posts') },
+];
+
+const isUnder = (pathname: string, base: string) =>
+  pathname === base || (base !== '/' && pathname.startsWith(`${base}/`));
 
 // 다크 모드는 기기 설정을 따른다
 const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -79,8 +86,9 @@ export default function Layout() {
   const location = useLocation();
   const isAskPage = location.pathname === '/ask' || location.pathname.startsWith('/ask/');
   const isSearchPage = location.pathname === '/search';
-  // 검색 화면은 로고 줄 대신 자기 머리줄. 검색·문의 화면은 어느 탭에도 속하지 않아 탭 줄이 없다
+  // 검색 화면은 로고 줄 대신 자기 머리줄. 검색·문의 화면은 어느 탭에도 속하지 않아 하단 탭이 없다
   const ownHeader = isSearchPage;
+  const showTabs = !isSearchPage && !isAskPage;
 
   // 돋보기: 검색 화면으로. iOS는 화면이 바뀐 뒤의 focus()로는 키보드를 띄우지 않아서,
   // 누르는 순간 숨은 입력칸에 먼저 focus해 키보드를 띄우고 검색 화면 입력창(autoFocus)이 이어받는다
@@ -91,7 +99,7 @@ export default function Layout() {
   };
 
   return (
-    <div className={`app ${isDarkMode ? 'dark' : 'light'}`}>
+    <div className={`app ${isDarkMode ? 'dark' : 'light'}${showTabs ? ' app--tabbed' : ''}`}>
       <header ref={headerRef} className={`header${headerHidden ? ' header--hidden' : ''}`}>
         {ownHeader ? (
           <div className="header-content page-head" ref={setHeaderSlot} />
@@ -132,14 +140,14 @@ export default function Layout() {
           </div>
         )}
 
-        {!isSearchPage && !isAskPage && (
-          <nav className="top-tabs" aria-label="메뉴">
-            {TABS.map(tab => (
+        {SUB_TABS.some(tab => isUnder(location.pathname, tab.to)) && (
+          <nav className="top-tabs" aria-label="사진·글">
+            {SUB_TABS.map(tab => (
               <NavLink
                 key={tab.to}
                 to={tab.to}
-                end={tab.end}
                 className={({ isActive }) => `top-tab ${isActive ? 'active' : ''}`}
+                onPointerDown={tab.preload}
                 onMouseEnter={tab.preload}
               >
                 {tab.label}
@@ -164,6 +172,26 @@ export default function Layout() {
       >
         <ArrowUpIcon size={18} />
       </button>
+
+      {showTabs && (
+        <nav className="bottom-tabs" aria-label="메뉴">
+          {TABS.map(tab => {
+            const active = tab.match.some(base => isUnder(location.pathname, base));
+            return (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                className={`bottom-tab${active ? ' active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                onPointerDown={tab.preload}
+                onMouseEnter={tab.preload}
+              >
+                {tab.label}
+              </NavLink>
+            );
+          })}
+        </nav>
+      )}
 
       <input ref={kbProxyRef} className="kb-proxy" type="text" tabIndex={-1} aria-hidden />
 

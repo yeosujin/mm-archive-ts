@@ -15,8 +15,11 @@ import StoryViewer from '../components/StoryViewer';
 import type { StoryOrigin } from '../components/StoryViewer';
 import MomentViewer from '../components/MomentViewer';
 import VideoCard from '../components/moments/VideoCard';
+import EntryCard from '../components/EntryCard';
+import EntryDetail from '../components/calendar/EntryDetail';
 import VideoDetailModal from '../components/moments/VideoDetailModal';
-import { latestVideos, momentsByVideo } from '../lib/videoCatalog';
+import { momentsByVideo } from '../lib/videoCatalog';
+import { latestItems } from '../lib/latestItems';
 import type { Moment } from '../lib/database/types';
 
 const NO_MOMENTS: Moment[] = [];
@@ -98,13 +101,15 @@ function primeVideo(el: HTMLVideoElement | null, url: string): HTMLVideoElement 
 
 export default function Home() {
   const {
-    videos, moments, posts, episodes, photos,
+    videos, moments, posts, episodes, photos, memberSettings,
     fetchVideos, fetchMoments, fetchPosts, fetchEpisodes, fetchPhotos, fetchMemberSettings,
   } = useData();
   const [today] = useState(getTodayString);
   const { value: storyParam, open: openStory, close: closeStory } = useViewerParam('s');
   const { value: momentParam, open: openMoment, close: closeMoment } = useViewerParam('m');
-  // 새로 올라온 영상 상세 모달 (모먼트 탭 표지와 같은 `?v=`)
+  // 사진·포스트·에피소드 상세 (캘린더와 같은 `?d=kind:id`)
+  const { value: entryParam, open: openEntry, close: closeEntry } = useViewerParam('d');
+  // 영상 상세 모달 (모먼트 탭 표지와 같은 `?v=`)
   const { value: detailParam, open: openDetail, close: closeDetail } = useViewerParam('v');
   // 자동으로 연 해. 스토리 뷰어는 마운트 때만 읽는다
   const [autoYear, setAutoYear] = useState<number | null>(null);
@@ -119,7 +124,7 @@ export default function Home() {
   const autoTimerRef = useRef(0);
   // 그날 첫 방문이면 자동 열기를 정할 때까지 입장 로고 화면을 붙잡아 둔다
   const [autoCandidate] = useState(() => {
-    if (storyParam !== null || momentParam !== null || detailParam !== null) return false;
+    if (storyParam !== null || momentParam !== null || detailParam !== null || entryParam !== null) return false;
     if (DATE_OVERRIDDEN) return true;
     try { return localStorage.getItem(AUTO_SHOWN_KEY) !== today; } catch { return false; }
   });
@@ -159,7 +164,12 @@ export default function Home() {
   }
   const showStory = !!viewer && !viewer.closing;
 
-  const latest = useMemo(() => (videos ? latestVideos(videos) : null), [videos]);
+  const latest = useMemo(
+    () => (videos && moments && posts && episodes && photos
+      ? latestItems({ videos, moments, posts, episodes, photos, memberSettings })
+      : null),
+    [videos, moments, posts, episodes, photos, memberSettings],
+  );
   const momentMap = useMemo(() => momentsByVideo(moments ?? []), [moments]);
 
   const preload = (url: string) => {
@@ -176,7 +186,9 @@ export default function Home() {
   };
 
   // 그 사이 사용자가 직접 뭔가 열었으면 자동 열기는 그만둔다
-  const userOpenedSomething = useEffectEvent(() => storyParam !== null || momentParam !== null || detailParam !== null);
+  const userOpenedSomething = useEffectEvent(
+    () => storyParam !== null || momentParam !== null || detailParam !== null || entryParam !== null,
+  );
 
   // 홈을 잠깐 보여 준 뒤 첫 카드를 들어 올리고, 그 카드에서 연다. 동작 줄이기 설정이면 들지 않고 바로(뷰어가 페이드)
   const scheduleAutoOpen = useEffectEvent((year: number) => {
@@ -205,7 +217,7 @@ export default function Home() {
     if (!opens && !final) return;
     autoTriedRef.current = true;
     releaseEntrySplash();
-    if (!s || momentParam !== null || detailParam !== null) return;
+    if (!s || momentParam !== null || detailParam !== null || entryParam !== null) return;
     let lastShown: string | null = null;
     try { lastShown = localStorage.getItem(AUTO_SHOWN_KEY); } catch { /* 저장소 막힘 */ }
     if (!DATE_OVERRIDDEN && !shouldAutoOpen(lastShown, today, s.years.length > 0, s.isFallback)) return;
@@ -295,6 +307,11 @@ export default function Home() {
     return video ? { video, list: momentMap.get(video.id) ?? NO_MOMENTS } : null;
   }, [detailParam, videos, momentMap]);
 
+  const entryDetail = useMemo(() => {
+    const found = latest?.find(e => `${e.kind}:${e.id}` === entryParam);
+    return found && found.kind !== 'video' ? found : null;
+  }, [entryParam, latest]);
+
   // 모먼트 뷰어: `?m=`의 모먼트가 속한 영상의 모먼트 목록 (모먼트 탭과 같게)
   const momentViewer = useMemo(() => {
     if (!momentParam || !moments) return null;
@@ -309,21 +326,20 @@ export default function Home() {
       <OnThisDayCards
         years={story ? story.years : null}
         label={story?.label ?? ''}
-        paused={autoPending || storyParam !== null || momentParam !== null || detailParam !== null}
+        paused={autoPending || storyParam !== null || momentParam !== null || detailParam !== null || entryParam !== null}
         liftCard={liftCard}
         onOpen={handleOpenContent}
       />
 
       <section className="hm-latest">
         <div className="hm-sec">
-          <h2 className="hm-sec-title">새로 올라온 영상</h2>
-          <Link to="/videos" className="hm-sec-more">모먼트 탭 ›</Link>
+          <h2 className="hm-sec-title">새로 올라온 것</h2>
         </div>
         <div className="mc-rail" aria-busy={latest ? undefined : true}>
           {latest
-            ? latest.map(v => (
-                <VideoCard key={v.id} video={v} moments={momentMap.get(v.id) ?? NO_MOMENTS} onOpen={openDetail} />
-              ))
+            ? latest.map(e => (e.kind === 'video'
+              ? <VideoCard key={`video-${e.id}`} video={e.video} moments={e.moments} onOpen={openDetail} />
+              : <EntryCard key={`${e.kind}-${e.id}`} entry={e} onOpen={() => openEntry(`${e.kind}:${e.id}`)} />))
             : Array.from({ length: 3 }, (_, i) => <div key={i} className="mc-card hm-latest-skel skeleton-shimmer" />)}
         </div>
       </section>
@@ -350,6 +366,18 @@ export default function Home() {
       {/* 뷰어(1000)는 모달(900) 위. 모달 본문의 미리 받기 정리가 뷰어 effect 뒤에 돌도록 모달보다 앞에 둔다 */}
       {momentViewer && (
         <MomentViewer key={momentParam} moments={momentViewer.list} startIndex={momentViewer.startIndex} onClose={closeMoment} />
+      )}
+
+      {entryDetail && (
+        <EntryDetail
+          key={entryParam}
+          entry={entryDetail}
+          videos={videos ?? []}
+          moments={moments ?? []}
+          posts={posts ?? []}
+          memberSettings={memberSettings}
+          onClose={closeEntry}
+        />
       )}
 
       {detail && (
