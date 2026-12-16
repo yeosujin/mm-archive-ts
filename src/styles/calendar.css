@@ -333,6 +333,11 @@
   color: var(--text-primary);
 }
 
+/* 칸보다 길면 눌러 찌그러뜨리지 않고 아래를 잘라낸다 */
+.cal-chat > * {
+  flex-shrink: 0;
+}
+
 .cal-chat-who {
   display: flex;
   align-items: center;

@@ -3,7 +3,7 @@ type: domain
 status: stable
 tags: [domain, home, calendar]
 created: 2026-07-24
-updated: 2026-10-30
+updated: 2026-12-16
 ---
 
 # Home & Calendar
@@ -21,10 +21,11 @@ updated: 2026-10-30
 
 | 요소 | 내용 |
 |---|---|
-| **그 해 오늘 카드** | `components/home/OnThisDayCards.tsx`. 연도가 아니라 **콘텐츠 하나당 카드 하나**(같은 영상의 모먼트·같은 묶음 사진·같은 포스트 미디어는 한 카드, `groupStoryContents`). 누르면 그 카드부터 스토리를 연다. 영상 미리보기는 2번 재생 후 썸네일로. → [[on-this-day]] |
-| **새로 올라온 영상** | `latestVideos`(`created_at` 내림차순 9개). 누르면 영상 상세 모달(`?v=`) |
+| **그 해 오늘 카드** | `components/home/OnThisDayCards.tsx`. 연도가 아니라 **콘텐츠 하나당 카드 하나**(같은 영상의 모먼트·같은 묶음 사진·같은 포스트 미디어는 한 카드, `groupStoryContents`). 2.2.0부터 화면을 거의 채우는 큰 카드이고 다음 카드가 옆에 살짝 보인다(한 장뿐이면 전체 폭). 누르면 그 카드부터 스토리를 연다. 영상 미리보기는 2번 재생 후 썸네일로. → [[on-this-day]] |
+| **새로 올라온 것** | `lib/latestItems.ts`. 영상·사진 묶음·포스트·에피소드를 섞어 `created_at` 내림차순 10개(모먼트 제외). 카드는 캘린더와 같고, 영상은 `?v=`, 나머지는 `?d=kind:id` 상세를 띄운다 |
 | 문의 링크 | `궁금한 점이나 요청 남기러 가기 →` (`/ask`) |
 
+- 메뉴는 2.2.0부터 **하단 탭** `홈·모먼트·사진·글·에피소드·캘린더`(`components/Layout.tsx`). 사진·글 탭 안에서 상단 탭으로 `사진`/`포스트`를 오간다. 검색·문의 화면에는 하단 탭이 없다
 - 검색은 홈 본문에 없다. 헤더 돋보기로 검색 화면에 간다(2.1.0~) → [[search]]
 - 스토리 뷰어(`components/StoryViewer.tsx`, `components/story/StoryFrameView.tsx`, `lib/onThisDayStory.ts`)는 쿼리 `?s=YEAR[.FRAME]`로 열린다. 카드에서 커지며 열리고(FLIP 확대) 닫힐 때 그 카드로 돌아간다. 장면 사이 검은 화면이 없도록 포스터(썸네일)를 먼저 깔고 다음 장면을 미리 받는다
 - 세션 첫 홈 진입이면 로고 화면(`components/EntrySplash.tsx`, `lib/entrySplash.ts`)을 띄운다. 최소 0.6초, 늦어도 2.5초면 내린다. 다른 경로로 들어오면 안 띄운다
@@ -34,7 +35,7 @@ updated: 2026-10-30
 
 ## Calendar (2.1.0~ 표지 달력)
 
-- 라우트: `/calendar`, 상단 탭 맨 끝 `캘린더` (2.1.0~, 전에는 헤더 아이콘).
+- 라우트: `/calendar`, 하단 탭 맨 끝 `캘린더` (2.2.0~).
 - 페이지: `src/pages/Calendar.tsx`, 날짜별 집계는 `src/lib/calendarDays.ts`, 스타일은 `src/styles/calendar.css`
 
 위에서 아래로:
