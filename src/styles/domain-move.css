@@ -1,5 +1,5 @@
 /* 도메인 이전 안내 (lib/domainMove.ts) — 글자만, 가운데 */
-.mv, .soon {
+.ad-moved, .soon {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
@@ -23,28 +23,33 @@
   color: transparent;
 }
 
-.mv-btn, .soon-btn {
+/* 두 화면에서 같은 크기를 쓰는 것: 제목 · 버튼 · 안내 글 */
+.ad-title, .soon-line { font-size: 1.5rem; font-weight: 700; }
+
+.ad-btn, .soon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   max-width: 300px;
+  height: 3.25rem;
   margin-top: 1.5rem;
-  padding: 0.95rem;
   border-radius: 999px;
+  font-size: 1rem;
   font-weight: 700;
 }
 
+.ad-note, .soon-note { margin-top: 0.5rem; font-size: 0.8125rem; color: #888; }
+
 /* 주소가 바뀌었어요: 흰 바탕 */
-.mv { background: #fff; color: #111; }
-.mv-title { font-size: 1.5rem; font-weight: 700; }
-.mv-host { font-size: 1.125rem; font-weight: 600; color: #666; user-select: all; }
-.mv-btn { background: #111; color: #fff; }
-.mv-note { margin-top: 0.5rem; font-size: 0.8125rem; color: #888; }
+.ad-moved { background: #fff; color: #111; }
+.ad-host { font-size: 1.125rem; font-weight: 600; color: #666; user-select: all; }
+.ad-btn { background: #111; color: #fff; }
 
 /* 1/1부터 이용 가능: 검정 바탕 */
 .soon { background: #0b0b0c; color: #f2efe8; }
 .soon-days { font-size: 5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
-.soon-line { font-size: 1.25rem; font-weight: 600; }
 .soon-btn { background: #f2efe8; color: #0b0b0c; }
-.soon-note { margin-top: 0.5rem; font-size: 0.8125rem; color: #8a8a8a; }
 
 .move-notice {
   display: block;

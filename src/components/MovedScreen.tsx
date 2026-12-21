@@ -19,12 +19,12 @@ function ComingSoon() {
 /** 옛 주소에서 이전일 이후에 보이는 화면 */
 function Moved() {
   return (
-    <main className="mv">
+    <main className="ad-moved">
       <span className="wordmark">mmemory</span>
-      <p className="mv-title">주소가 바뀌었어요</p>
-      <p className="mv-host">{NEW_HOST}</p>
-      <a className="mv-btn" href={newAddressUrl(window.location)}>새 주소로 가기</a>
-      <p className="mv-note">홈 화면에 추가해 쓰셨다면 새 주소에서 다시 추가해 주세요</p>
+      <p className="ad-title">주소가 바뀌었어요</p>
+      <p className="ad-host">{NEW_HOST}</p>
+      <a className="ad-btn" href={newAddressUrl(window.location)}>새 주소로 가기</a>
+      <p className="ad-note">홈 화면에 추가해 쓰셨다면 새 주소에서 다시 추가해 주세요</p>
     </main>
   );
 }
