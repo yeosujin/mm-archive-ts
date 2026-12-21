@@ -12,6 +12,13 @@ append-only. **새 항목은 최상단.**
 
 ---
 
+## 2026-12-21 — 하단 탭을 떠 있는 바로 (2.3.2)
+
+- 하단 탭을 글자만 있는 납작한 줄에서 아이콘 + 글자의 떠 있는 둥근 바(높이 46px, 70% 투명 + 흐림)로 바꿨다.
+- 선택된 탭은 옅은 하늘·보라 배경에 진한 글자. 다크 모드는 어두운 바. 아이폰 하단 여백(`env(safe-area-inset-bottom)`)은 `--tabs-gap`이 처리한다.
+
+---
+
 ## 2026-12-21 — CDN 주소를 cdn.mmemory.date로 (2.3.1)
 
 - `supabase/sql/2026-12-21-cdn-to-mmemory-date.sql`이 videos·moments·photos·posts·episodes의 `cdn.mmemory.cloud` 주소를 바꾼다. 실행과 `VITE_R2_PUBLIC_URL` 변경은 같은 시점에 한다 → [[deploy]]
