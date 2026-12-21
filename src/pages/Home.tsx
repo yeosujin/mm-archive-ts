@@ -20,6 +20,7 @@ import EntryDetail from '../components/calendar/EntryDetail';
 import VideoDetailModal from '../components/moments/VideoDetailModal';
 import { momentsByVideo } from '../lib/videoCatalog';
 import { latestItems } from '../lib/latestItems';
+import { NEW_HOST, domainMoveState } from '../lib/domainMove';
 import type { Moment } from '../lib/database/types';
 
 const NO_MOMENTS: Moment[] = [];
@@ -105,6 +106,7 @@ export default function Home() {
     fetchVideos, fetchMoments, fetchPosts, fetchEpisodes, fetchPhotos, fetchMemberSettings,
   } = useData();
   const [today] = useState(getTodayString);
+  const [showMoveNotice] = useState(() => domainMoveState(window.location, Date.now()) === 'notice');
   const { value: storyParam, open: openStory, close: closeStory } = useViewerParam('s');
   const { value: momentParam, open: openMoment, close: closeMoment } = useViewerParam('m');
   // 사진·포스트·에피소드 상세 (캘린더와 같은 `?d=kind:id`)
@@ -323,6 +325,9 @@ export default function Home() {
 
   return (
     <div className="hm">
+      {showMoveNotice && (
+        <p className="move-notice">1월 1일부터 주소가 <strong>{NEW_HOST}</strong>로 바뀌어요</p>
+      )}
       <OnThisDayCards
         years={story ? story.years : null}
         label={story?.label ?? ''}
