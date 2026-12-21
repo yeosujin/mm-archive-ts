@@ -11,7 +11,8 @@
  * 화면만 가리는 안내라서 접근 제어는 아니다 — 데이터·API는 그대로 열려 있다.
  */
 export const NEW_HOST = 'mmemory.date';
-const OLD_HOSTS = ['mmemory.cloud', 'www.mmemory.cloud'];
+export const OLD_HOST = 'mmemory.cloud';
+const OLD_HOSTS = [OLD_HOST, `www.${OLD_HOST}`];
 const MOVE_AT = Date.parse('2027-01-01T00:00:00+09:00');
 
 export type DomainMoveState = 'none' | 'notice' | 'moved' | 'early';
@@ -41,9 +42,20 @@ export function earlyAccessGranted(search: string, storage: Pick<Storage, 'getIt
   }
 }
 
+/** 이전일까지 남은 시간 (이미 지났으면 전부 0) */
+export function timeLeft(now: number): { days: number; hours: number; minutes: number; seconds: number } {
+  const total = Math.max(0, Math.floor((MOVE_AT - now) / 1000));
+  return {
+    days: Math.floor(total / 86400),
+    hours: Math.floor((total % 86400) / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+  };
+}
+
 /** 지금 보던 화면의 옛 주소 (이전일 전에 새 주소로 잘못 들어온 사람을 돌려보낸다) */
 export function oldAddressUrl(loc: Loc): string {
-  const url = new URL(loc.pathname + loc.search + loc.hash, `https://${OLD_HOSTS[0]}`);
+  const url = new URL(loc.pathname + loc.search + loc.hash, `https://${OLD_HOST}`);
   url.searchParams.delete('move');
   return url.href;
 }

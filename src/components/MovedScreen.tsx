@@ -1,46 +1,35 @@
-import { NEW_HOST, newAddressUrl, oldAddressUrl } from '../lib/domainMove';
+import { NEW_HOST, OLD_HOST, newAddressUrl, oldAddressUrl, timeLeft } from '../lib/domainMove';
 
-// 임시 앱 아이콘(픽셀 하트). 새 로고가 정해지면 이 한 곳만 바꾼다
-const HEART = ['.###...###.', '#####.#####', '###########', '###########', '###########', '.#########.', '..#######..', '...#####...', '....###....', '.....#.....'];
-
-function AppIcon() {
+/** 새 주소에서 이전일 전에 보이는 화면 */
+function ComingSoon() {
+  const t = timeLeft(Date.now());
+  // 달력 기준 D-day (오늘이 12/31이면 D-1)
+  const days = t.days + (t.hours + t.minutes + t.seconds > 0 ? 1 : 0);
   return (
-    <svg className="moved-icon" viewBox="0 0 18 18" aria-hidden>
-      <defs>
-        <linearGradient id="moved-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#38bdf8" />
-          <stop offset="1" stopColor="#a78bfa" />
-        </linearGradient>
-      </defs>
-      <rect width="18" height="18" rx="4.4" fill="url(#moved-bg)" />
-      {HEART.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? <rect key={`${x}-${y}`} x={x + 3.5} y={y + 4} width="1.06" height="1.06" fill="#fff" shapeRendering="crispEdges" /> : null)))}
-    </svg>
+    <main className="soon">
+      <span className="wordmark">mmemory</span>
+      <p className="soon-days">D-{days}</p>
+      <p className="soon-line">1월 1일에 열려요</p>
+      <a className="soon-btn" href={oldAddressUrl(window.location)}>지금 쓰던 주소로 가기</a>
+      <p className="soon-note">그때까지는 {OLD_HOST}에서 이용하실 수 있어요</p>
+    </main>
+  );
+}
+
+/** 옛 주소에서 이전일 이후에 보이는 화면 */
+function Moved() {
+  return (
+    <main className="ad-moved">
+      <span className="wordmark">mmemory</span>
+      <p className="ad-title">주소가 바뀌었어요</p>
+      <p className="ad-host">{NEW_HOST}</p>
+      <a className="ad-btn" href={newAddressUrl(window.location)}>새 주소로 가기</a>
+      <p className="ad-note">홈 화면에 추가해 쓰셨다면 새 주소에서 다시 추가해 주세요</p>
+    </main>
   );
 }
 
 /** 주소 이전 안내 전체 화면. moved: 옛 주소에서 이전일 이후 · early: 새 주소에서 이전일 전 */
 export default function MovedScreen({ kind }: { kind: 'moved' | 'early' }) {
-  const early = kind === 'early';
-  return (
-    <main className="moved">
-      <AppIcon />
-      <h1 className="moved-title">{early ? '1월 1일부터\n이용할 수 있어요' : '주소가\n바뀌었어요'}</h1>
-      <p className="moved-host">{NEW_HOST}</p>
-      {early ? (
-        <>
-          <a className="moved-go" href={oldAddressUrl(window.location)}>지금 쓰던 주소로 가기</a>
-          <p className="moved-note">그때까지는 기존 주소에서 그대로 이용하실 수 있어요</p>
-        </>
-      ) : (
-        <>
-          <a className="moved-go" href={newAddressUrl(window.location)}>새 주소로 가기</a>
-          <p className="moved-note">
-            홈 화면에 추가해 쓰셨다면
-            <br />
-            새 주소를 브라우저에서 열고 다시 추가해 주세요
-          </p>
-        </>
-      )}
-    </main>
-  );
+  return kind === 'early' ? <ComingSoon /> : <Moved />;
 }
