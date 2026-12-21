@@ -12,17 +12,39 @@
   word-break: keep-all;
 }
 
+/* 사이트 로고와 같은 글자 */
+.wordmark {
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #38bdf8, #a78bfa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mv-btn, .soon-btn {
+  width: 100%;
+  max-width: 300px;
+  margin-top: 1.5rem;
+  padding: 0.95rem;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
 /* 주소가 바뀌었어요: 흰 바탕 */
 .mv { background: #fff; color: #111; }
 .mv-title { font-size: 1.5rem; font-weight: 700; }
-.mv-link { margin-top: 0.25rem; font-size: 1.25rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
-.mv-note { margin-top: 1.5rem; font-size: 0.8125rem; color: #888; }
+.mv-host { font-size: 1.125rem; font-weight: 600; color: #666; user-select: all; }
+.mv-btn { background: #111; color: #fff; }
+.mv-note { margin-top: 0.5rem; font-size: 0.8125rem; color: #888; }
 
 /* 1/1부터 이용 가능: 검정 바탕 */
 .soon { background: #0b0b0c; color: #f2efe8; }
 .soon-days { font-size: 5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
 .soon-line { font-size: 1.25rem; font-weight: 600; }
-.soon-link { margin-top: 1.5rem; font-size: 0.875rem; color: #8a8a8a; }
+.soon-btn { background: #f2efe8; color: #0b0b0c; }
+.soon-note { margin-top: 0.5rem; font-size: 0.8125rem; color: #8a8a8a; }
 
 .move-notice {
   display: block;

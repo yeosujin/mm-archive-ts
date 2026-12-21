@@ -7,9 +7,11 @@ function ComingSoon() {
   const days = t.days + (t.hours + t.minutes + t.seconds > 0 ? 1 : 0);
   return (
     <main className="soon">
+      <span className="wordmark">mmemory</span>
       <p className="soon-days">D-{days}</p>
       <p className="soon-line">1월 1일에 열려요</p>
-      <a className="soon-link" href={oldAddressUrl(window.location)}>그때까지는 {OLD_HOST}에서 →</a>
+      <a className="soon-btn" href={oldAddressUrl(window.location)}>지금 쓰던 주소로 가기</a>
+      <p className="soon-note">그때까지는 {OLD_HOST}에서 이용하실 수 있어요</p>
     </main>
   );
 }
@@ -18,8 +20,10 @@ function ComingSoon() {
 function Moved() {
   return (
     <main className="mv">
+      <span className="wordmark">mmemory</span>
       <p className="mv-title">주소가 바뀌었어요</p>
-      <a className="mv-link" href={newAddressUrl(window.location)}>{NEW_HOST} →</a>
+      <p className="mv-host">{NEW_HOST}</p>
+      <a className="mv-btn" href={newAddressUrl(window.location)}>새 주소로 가기</a>
       <p className="mv-note">홈 화면에 추가해 쓰셨다면 새 주소에서 다시 추가해 주세요</p>
     </main>
   );
