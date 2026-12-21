@@ -42,6 +42,7 @@ export interface Post {
   writer?: string;
   content?: string;
   media?: PostMedia[];
+  created_at?: string;
 }
 
 export interface Episode {
@@ -65,6 +66,7 @@ export interface Episode {
    * scripts/dailyTweet 봇의 "그 해 오늘" 게시에만 쓴다.
    */
   tweet_images?: string[];
+  created_at?: string;
 }
 
 export interface MemberSettings {
@@ -90,6 +92,7 @@ export interface Photo {
   image_url: string;
   thumbnail_url?: string;
   thumb_hash?: string;
+  created_at?: string;
 }
 
 export interface Activity {
