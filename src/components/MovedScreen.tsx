@@ -1,18 +1,32 @@
-import { useState } from 'react';
-import { NEW_HOST, OLD_HOST, newAddressUrl, oldAddressUrl, timeLeft } from '../lib/domainMove';
+import { useEffect, useState } from 'react';
+import { NEW_HOST, OLD_HOST, isMoveDay, newAddressUrl, oldAddressUrl, timeLeft } from '../lib/domainMove';
 
 /** 새 주소에서 이전일 전에 보이는 화면 */
 function ComingSoon() {
   const [t] = useState(() => timeLeft(Date.now())); // 접속할 때 한 번만 계산한다
   // 달력 기준 D-day (오늘이 12/31이면 D-1)
   const days = t.days + (t.hours + t.minutes + t.seconds > 0 ? 1 : 0);
+  const [opened, setOpened] = useState(() => isMoveDay(Date.now()));
+  useEffect(() => {
+    if (opened) return;
+    const id = setInterval(() => {
+      if (isMoveDay(Date.now())) setOpened(true);
+    }, 1000);
+    return () => clearInterval(id);
+  }, [opened]);
   return (
     <main className="soon">
       <span className="wordmark">mmemory</span>
       <p className="soon-days">D-{days}</p>
-      <p className="soon-line">1월 1일에 열려요</p>
-      <a className="soon-btn" href={oldAddressUrl(window.location)}>지금 쓰던 주소로 가기</a>
-      <p className="soon-note">그때까지는 {OLD_HOST}에서 이용하실 수 있어요</p>
+      <p className="soon-line">{opened ? '이제 열렸어요' : '한국시간 1월 1일 0시에 열려요'}</p>
+      <button type="button" className="soon-btn" disabled={!opened} onClick={() => window.location.reload()}>
+        {opened ? '새로고침해서 들어가기' : '새로고침'}
+      </button>
+      {!opened && (
+        <p className="soon-note">
+          그때까지는 <a href={oldAddressUrl(window.location)}>{OLD_HOST}</a>에서 이용하실 수 있어요
+        </p>
+      )}
     </main>
   );
 }

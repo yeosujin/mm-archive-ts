@@ -49,7 +49,9 @@
 /* 1/1부터 이용 가능: 검정 바탕 */
 .soon { background: #0b0b0c; color: #f2efe8; }
 .soon-days { font-size: 5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
-.soon-btn { background: #f2efe8; color: #0b0b0c; }
+.soon-btn { background: #f2efe8; color: #0b0b0c; border: 0; font-family: inherit; cursor: pointer; }
+.soon-btn:disabled { background: #26262a; color: #7d7d82; cursor: default; }
+.soon-note a { color: inherit; text-decoration: underline; }
 
 .move-notice {
   display: block;
