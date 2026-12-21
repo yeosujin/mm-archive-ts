@@ -12,10 +12,17 @@ append-only. **새 항목은 최상단.**
 
 ---
 
+## 2026-12-21 — CDN 주소를 cdn.mmemory.date로 (2.3.1)
+
+- `supabase/sql/2026-12-21-cdn-to-mmemory-date.sql`이 videos·moments·photos·posts·episodes의 `cdn.mmemory.cloud` 주소를 바꾼다. 실행과 `VITE_R2_PUBLIC_URL` 변경은 같은 시점에 한다 → [[deploy]]
+- 영상 종류 판정(`VideoEmbed`)은 `cdn.mmemory.`로 보므로 옛 주소·새 주소 모두 R2로 인식한다.
+
+---
+
 ## 2026-12-16 — 도메인 이전 안내 화면 (2.3.0)
 
 - `mmemory.cloud` → `mmemory.date`. 옛 주소는 2027-01-01 0시(KST) 전에는 홈에 예고, 그 뒤에는 전체 화면 안내 → [[deploy]]
-- CDN(`cdn.mmemory.cloud`) 주소 교체는 아직 안 했다.
+- CDN(`cdn.mmemory.cloud`) 주소 교체는 아직 안 했다. → 아래 2026-12-21 항목
 
 ---
 
