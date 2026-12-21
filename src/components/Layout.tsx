@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
-import { SearchIcon, ArrowUpIcon, AskIcon, HomeIcon, MomentIcon, PostIcon, ChatIcon, CalendarIcon } from './Icons';
+import { SearchIcon, ArrowUpIcon, AskIcon, HomeIcon } from './Icons';
+import BottomTabs from './BottomTabs';
+import { isUnder } from '../lib/isUnder';
 import { useData } from '../hooks/useData';
 import EntrySplash from './EntrySplash';
 
@@ -9,22 +11,10 @@ export interface LayoutContext {
   headerSlot: HTMLDivElement | null;
 }
 
-// 하단 탭. 사진·글은 한 탭이고 그 안에서 상단 탭(SUB_TABS)으로 나뉜다
-const TABS = [
-  { to: '/', label: '홈', Icon: HomeIcon, match: ['/'], preload: undefined },
-  { to: '/videos', label: '모먼트', Icon: MomentIcon, match: ['/videos', '/moments'], preload: () => import('../pages/Videos') },
-  { to: '/photos', label: '사진·글', Icon: PostIcon, match: ['/photos', '/posts'], preload: () => import('../pages/Photos') },
-  { to: '/episodes', label: '에피소드', Icon: ChatIcon, match: ['/episodes'], preload: () => import('../pages/Episodes') },
-  { to: '/calendar', label: '캘린더', Icon: CalendarIcon, match: ['/calendar'], preload: () => import('../pages/Calendar') },
-];
-
 const SUB_TABS = [
   { to: '/photos', label: '사진', preload: () => import('../pages/Photos') },
   { to: '/posts', label: '포스트', preload: () => import('../pages/Posts') },
 ];
-
-const isUnder = (pathname: string, base: string) =>
-  pathname === base || (base !== '/' && pathname.startsWith(`${base}/`));
 
 // 다크 모드는 기기 설정을 따른다
 const DARK_QUERY = '(prefers-color-scheme: dark)';
@@ -173,26 +163,7 @@ export default function Layout() {
         <ArrowUpIcon size={18} />
       </button>
 
-      {showTabs && (
-        <nav className="bottom-tabs" aria-label="메뉴">
-          {TABS.map(tab => {
-            const active = tab.match.some(base => isUnder(location.pathname, base));
-            return (
-              <NavLink
-                key={tab.to}
-                to={tab.to}
-                className={`bottom-tab${active ? ' active' : ''}`}
-                aria-current={active ? 'page' : undefined}
-                onPointerDown={tab.preload}
-                onMouseEnter={tab.preload}
-              >
-                <tab.Icon size={20} />
-                <span>{tab.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-      )}
+      {showTabs && <BottomTabs />}
 
       <input ref={kbProxyRef} className="kb-proxy" type="text" tabIndex={-1} aria-hidden />
 
