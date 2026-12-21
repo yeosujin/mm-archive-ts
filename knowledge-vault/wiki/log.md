@@ -2,13 +2,35 @@
 type: meta
 title: "Log"
 created: 2026-07-24
-updated: 2026-12-14
+updated: 2026-12-16
 tags: [meta, log]
 ---
 
 # Log
 
 append-only. **새 항목은 최상단.**
+
+---
+
+## 2026-12-21 — CDN 주소를 cdn.mmemory.date로 (2.3.1)
+
+- `supabase/sql/2026-12-21-cdn-to-mmemory-date.sql`이 videos·moments·photos·posts·episodes의 `cdn.mmemory.cloud` 주소를 바꾼다. 실행과 `VITE_R2_PUBLIC_URL` 변경은 같은 시점에 한다 → [[deploy]]
+- 영상 종류 판정(`VideoEmbed`)은 `cdn.mmemory.`로 보므로 옛 주소·새 주소 모두 R2로 인식한다.
+
+---
+
+## 2026-12-16 — 도메인 이전 안내 화면 (2.3.0)
+
+- `mmemory.cloud` → `mmemory.date`. 옛 주소는 2027-01-01 0시(KST) 전에는 홈에 예고, 그 뒤에는 전체 화면 안내 → [[deploy]]
+- CDN(`cdn.mmemory.cloud`) 주소 교체는 아직 안 했다. → 아래 2026-12-21 항목
+
+---
+
+## 2026-12-16 — 하단 탭·홈 개편 (2.2.0)
+
+- 상단 글자 탭을 하단 탭 5개로 바꿨다. 사진과 포스트는 `사진·글` 한 탭으로 묶고 그 안에서 상단 탭으로 나눈다.
+- 홈의 그 해 오늘 카드를 크게 키우고, '새로 올라온 영상'을 여러 종류를 섞은 '새로 올라온 것'으로 바꿨다 → [[home-calendar]]
+- `viewport-fit=cover`를 넣었다(하단 탭의 홈 인디케이터 여백). 실제 아이폰 확인 필요.
 
 ---
 
