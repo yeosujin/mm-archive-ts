@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { domainMoveState, earlyAccessGranted, newAddressUrl, oldAddressUrl, timeLeft, usesLegacyNav } from './domainMove';
+import { domainMoveState, earlyAccessGranted, isMoveDay, newAddressUrl, oldAddressUrl, timeLeft, usesLegacyNav } from './domainMove';
 
 const loc = (hostname: string, pathname = '/', search = '', hash = '') => ({ hostname, pathname, search, hash });
 const before = Date.parse('2026-12-31T23:59:59+09:00');
@@ -82,5 +82,12 @@ describe('newAddressUrl', () => {
   it('경로와 쿼리를 그대로 옮기고 move만 뺀다', () => {
     expect(newAddressUrl(loc('mmemory.cloud', '/videos', '?v=abc&move=moved')))
       .toBe('https://mmemory.date/videos?v=abc');
+  });
+});
+
+describe('isMoveDay', () => {
+  it('한국시간 1/1 0시 정각부터 true', () => {
+    expect(isMoveDay(Date.parse('2026-12-31T23:59:59+09:00'))).toBe(false);
+    expect(isMoveDay(Date.parse('2027-01-01T00:00:00+09:00'))).toBe(true);
   });
 });

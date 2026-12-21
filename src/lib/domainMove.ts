@@ -61,6 +61,11 @@ export function timeLeft(now: number): { days: number; hours: number; minutes: n
   };
 }
 
+/** 이전일(한국시간 1/1 0시)이 지났는가 */
+export function isMoveDay(now: number): boolean {
+  return now >= MOVE_AT;
+}
+
 /** 지금 보던 화면의 옛 주소 (이전일 전에 새 주소로 잘못 들어온 사람을 돌려보낸다) */
 export function oldAddressUrl(loc: Loc): string {
   const url = new URL(loc.pathname + loc.search + loc.hash, `https://${OLD_HOST}`);
