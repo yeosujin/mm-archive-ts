@@ -1,19 +1,28 @@
 import { NEW_HOST, newAddressUrl, oldAddressUrl } from '../lib/domainMove';
 
-// 임시 앱 아이콘(픽셀 하트). 새 로고가 정해지면 이 한 곳만 바꾼다
-const HEART = ['.###...###.', '#####.#####', '###########', '###########', '###########', '.#########.', '..#######..', '...#####...', '....###....', '.....#.....'];
+// 임시 아이콘(픽셀 집 — 주소가 바뀐다는 뜻). 새 로고가 정해지면 이 한 곳만 바꾼다
+const HOUSE = [
+  '.....RR.....',
+  '....RRRR....',
+  '...RRRRRR...',
+  '..RRRRRRRR..',
+  '.RRRRRRRRRR.',
+  'RRRRRRRRRRRR',
+  '.WWWWWWWWWW.',
+  '.WBBWWWDDWW.',
+  '.WBBWWWDDWW.',
+  '.WWWWWWDDWW.',
+  '.WWWWWWDDWW.',
+];
+const COLORS: Record<string, string> = { R: '#ff9eb5', W: '#ffffff', B: '#8fd0ff', D: '#b9a7f5' };
 
 function AppIcon() {
   return (
     <svg className="moved-icon" viewBox="0 0 18 18" aria-hidden>
-      <defs>
-        <linearGradient id="moved-bg" x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#38bdf8" />
-          <stop offset="1" stopColor="#a78bfa" />
-        </linearGradient>
-      </defs>
-      <rect width="18" height="18" rx="4.4" fill="url(#moved-bg)" />
-      {HEART.flatMap((row, y) => [...row].map((c, x) => (c === '#' ? <rect key={`${x}-${y}`} x={x + 3.5} y={y + 4} width="1.06" height="1.06" fill="#fff" shapeRendering="crispEdges" /> : null)))}
+      <rect width="18" height="18" rx="4.4" fill="#cfe6ff" />
+      {HOUSE.flatMap((row, y) => [...row].map((c, x) => (c === '.' ? null : (
+        <rect key={`${x}-${y}`} x={x + 3} y={y + 3.5} width="1.06" height="1.06" fill={COLORS[c]} shapeRendering="crispEdges" />
+      ))))}
     </svg>
   );
 }
