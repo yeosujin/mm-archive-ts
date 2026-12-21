@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { NEW_HOST, OLD_HOST, newAddressUrl, oldAddressUrl, timeLeft } from '../lib/domainMove';
 
 /** 새 주소에서 이전일 전에 보이는 화면 */
 function ComingSoon() {
-  const t = timeLeft(Date.now());
+  const [t] = useState(() => timeLeft(Date.now())); // 접속할 때 한 번만 계산한다
   // 달력 기준 D-day (오늘이 12/31이면 D-1)
   const days = t.days + (t.hours + t.minutes + t.seconds > 0 ? 1 : 0);
   return (

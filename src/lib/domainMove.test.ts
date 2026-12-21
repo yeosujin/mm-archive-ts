@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { domainMoveState, earlyAccessGranted, newAddressUrl, oldAddressUrl, timeLeft } from './domainMove';
+import { domainMoveState, earlyAccessGranted, newAddressUrl, oldAddressUrl, timeLeft, usesLegacyNav } from './domainMove';
 
 const loc = (hostname: string, pathname = '/', search = '', hash = '') => ({ hostname, pathname, search, hash });
 const before = Date.parse('2026-12-31T23:59:59+09:00');
@@ -46,6 +46,19 @@ describe('earlyAccessGranted', () => {
 
   it('저장소가 막혀 있으면 열지 않는다', () => {
     expect(earlyAccessGranted('', null)).toBe(false);
+  });
+});
+
+describe('usesLegacyNav', () => {
+  it('옛 주소만 예전 상단 메뉴', () => {
+    expect(usesLegacyNav(loc('mmemory.cloud'))).toBe(true);
+    expect(usesLegacyNav(loc('www.mmemory.cloud'))).toBe(true);
+    expect(usesLegacyNav(loc('mmemory.date'))).toBe(false);
+    expect(usesLegacyNav(loc('localhost'))).toBe(false);
+  });
+
+  it('?nav=top으로 미리 본다', () => {
+    expect(usesLegacyNav(loc('localhost', '/', '?nav=top'))).toBe(true);
   });
 });
 
