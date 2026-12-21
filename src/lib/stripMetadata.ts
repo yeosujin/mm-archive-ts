@@ -1,7 +1,7 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
 
-const SITE_URL = 'https://mmemory.cloud';
+const SITE_URL = 'https://mmemory.date';
 
 let ffmpeg: FFmpeg | null = null;
 
