@@ -48,6 +48,7 @@ feature/develop 브랜치 푸시에는 개입하지 않는다.
 
 - Vercel에는 새 도메인을 **추가만** 한다. 옛 도메인에 redirect를 걸면 안내 화면이 안 보인다
 - `?move=notice`, `?move=moved`로 미리 본다
+- R2 주소: `cdn.mmemory.date`를 R2 버킷에 추가 → 이 코드 배포 → SQL 실행 + `VITE_R2_PUBLIC_URL`(Vercel·GitHub Secrets) 변경. 기존 `cdn.mmemory.cloud`는 만료 때까지 둔다
 - 옛 도메인이 만료되면 `domainMove.ts`, `MovedScreen.tsx`, `domain-move.css`와 호출부를 지운다
 
 ## 관련
