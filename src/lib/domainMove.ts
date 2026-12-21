@@ -42,6 +42,14 @@ export function earlyAccessGranted(search: string, storage: Pick<Storage, 'getIt
   }
 }
 
+/**
+ * 옛 주소(mmemory.cloud)는 예전처럼 상단 글자 메뉴를 쓴다. 새 주소만 하단 바.
+ * `?nav=top`으로 아무 주소에서나 미리 볼 수 있다. 옛 도메인이 만료되면 지운다.
+ */
+export function usesLegacyNav(loc: Pick<Location, 'hostname' | 'search'>): boolean {
+  return OLD_HOSTS.includes(loc.hostname) || new URLSearchParams(loc.search).get('nav') === 'top';
+}
+
 /** 이전일까지 남은 시간 (이미 지났으면 전부 0) */
 export function timeLeft(now: number): { days: number; hours: number; minutes: number; seconds: number } {
   const total = Math.max(0, Math.floor((MOVE_AT - now) / 1000));
