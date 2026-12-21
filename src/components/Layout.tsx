@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { SearchIcon, ArrowUpIcon, AskIcon, HomeIcon } from './Icons';
 import BottomTabs from './BottomTabs';
 import { isUnder } from '../lib/isUnder';
+import { usesLegacyNav } from '../lib/domainMove';
 import { useData } from '../hooks/useData';
 import EntrySplash from './EntrySplash';
 
@@ -10,6 +11,17 @@ import EntrySplash from './EntrySplash';
 export interface LayoutContext {
   headerSlot: HTMLDivElement | null;
 }
+
+// 옛 주소(mmemory.cloud)용 상단 글자 탭 — 하단 바 이전 모양. 접속할 때 한 번만 정한다
+const LEGACY_NAV = usesLegacyNav(window.location);
+const LEGACY_TABS = [
+  { to: '/', label: '홈', end: true, preload: undefined },
+  { to: '/videos', label: '모먼트', end: false, preload: () => import('../pages/Videos') },
+  { to: '/posts', label: '포스트', end: false, preload: () => import('../pages/Posts') },
+  { to: '/photos', label: '사진', end: false, preload: () => import('../pages/Photos') },
+  { to: '/episodes', label: '에피소드', end: false, preload: () => import('../pages/Episodes') },
+  { to: '/calendar', label: '캘린더', end: false, preload: () => import('../pages/Calendar') },
+];
 
 const SUB_TABS = [
   { to: '/photos', label: '사진', preload: () => import('../pages/Photos') },
@@ -79,6 +91,7 @@ export default function Layout() {
   // 검색 화면은 로고 줄 대신 자기 머리줄. 검색·문의 화면은 어느 탭에도 속하지 않아 하단 탭이 없다
   const ownHeader = isSearchPage;
   const showTabs = !isSearchPage && !isAskPage;
+  const showBottomTabs = showTabs && !LEGACY_NAV;
 
   // 돋보기: 검색 화면으로. iOS는 화면이 바뀐 뒤의 focus()로는 키보드를 띄우지 않아서,
   // 누르는 순간 숨은 입력칸에 먼저 focus해 키보드를 띄우고 검색 화면 입력창(autoFocus)이 이어받는다
@@ -89,7 +102,7 @@ export default function Layout() {
   };
 
   return (
-    <div className={`app ${isDarkMode ? 'dark' : 'light'}${showTabs ? ' app--tabbed' : ''}`}>
+    <div className={`app ${isDarkMode ? 'dark' : 'light'}${showBottomTabs ? ' app--tabbed' : ''}`}>
       <header ref={headerRef} className={`header${headerHidden ? ' header--hidden' : ''}`}>
         {ownHeader ? (
           <div className="header-content page-head" ref={setHeaderSlot} />
@@ -130,7 +143,23 @@ export default function Layout() {
           </div>
         )}
 
-        {SUB_TABS.some(tab => isUnder(location.pathname, tab.to)) && (
+        {LEGACY_NAV && showTabs && (
+          <nav className="top-tabs" aria-label="메뉴">
+            {LEGACY_TABS.map(tab => (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) => `top-tab ${isActive ? 'active' : ''}`}
+                onMouseEnter={tab.preload}
+              >
+                {tab.label}
+              </NavLink>
+            ))}
+          </nav>
+        )}
+
+        {!LEGACY_NAV && SUB_TABS.some(tab => isUnder(location.pathname, tab.to)) && (
           <nav className="top-tabs" aria-label="사진·글">
             {SUB_TABS.map(tab => (
               <NavLink
@@ -163,7 +192,7 @@ export default function Layout() {
         <ArrowUpIcon size={18} />
       </button>
 
-      {showTabs && <BottomTabs />}
+      {showBottomTabs && <BottomTabs />}
 
       <input ref={kbProxyRef} className="kb-proxy" type="text" tabIndex={-1} aria-hidden />
 
