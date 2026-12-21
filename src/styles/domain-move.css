@@ -1,63 +1,28 @@
-/* 도메인 이전 안내 (lib/domainMove.ts) */
-.moved {
+/* 도메인 이전 안내 (lib/domainMove.ts) — 글자만, 가운데 */
+.mv, .soon {
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
-  padding: 2rem 1.5rem calc(2rem + env(safe-area-inset-bottom));
+  gap: 0.75rem;
+  padding: 2rem 1.5rem;
   text-align: center;
-  background: #eef5ff;
-  color: #1a1a2e;
-}
-
-.moved-icon {
-  width: 88px;
-  height: 88px;
-  margin-bottom: 0.5rem;
-}
-
-.moved-title {
-  font-size: 1.75rem;
-  line-height: 1.3;
-  white-space: pre-line;
   word-break: keep-all;
 }
 
-.moved-host {
-  padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid #d3e3fb;
-  font-size: 1.05rem;
-  font-weight: 700;
-  user-select: all;
-}
+/* 주소가 바뀌었어요: 흰 바탕 */
+.mv { background: #fff; color: #111; }
+.mv-title { font-size: 1.5rem; font-weight: 700; }
+.mv-link { margin-top: 0.25rem; font-size: 1.25rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.3em; }
+.mv-note { margin-top: 1.5rem; font-size: 0.8125rem; color: #888; }
 
-.moved-go {
-  width: 100%;
-  max-width: 320px;
-  margin-top: 0.5rem;
-  padding: 0.95rem;
-  border-radius: 999px;
-  background: #4f8cf0;
-  color: #fff;
-  font-weight: 700;
-}
-
-.moved-note {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  opacity: 0.6;
-  word-break: keep-all;
-}
-
-@media (prefers-color-scheme: dark) {
-  .moved { background: #10121e; color: #f0f0f5; }
-  .moved-host { background: #1b1e30; border-color: #2d3250; }
-}
+/* 1/1부터 이용 가능: 검정 바탕 */
+.soon { background: #0b0b0c; color: #f2efe8; }
+.soon-days { font-size: 5rem; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+.soon-line { font-size: 1.25rem; font-weight: 600; }
+.soon-link { margin-top: 1.5rem; font-size: 0.875rem; color: #8a8a8a; }
 
 .move-notice {
   display: block;

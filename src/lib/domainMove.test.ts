@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { domainMoveState, earlyAccessGranted, newAddressUrl, oldAddressUrl } from './domainMove';
+import { domainMoveState, earlyAccessGranted, newAddressUrl, oldAddressUrl, timeLeft } from './domainMove';
 
 const loc = (hostname: string, pathname = '/', search = '', hash = '') => ({ hostname, pathname, search, hash });
 const before = Date.parse('2026-12-31T23:59:59+09:00');
@@ -46,6 +46,16 @@ describe('earlyAccessGranted', () => {
 
   it('저장소가 막혀 있으면 열지 않는다', () => {
     expect(earlyAccessGranted('', null)).toBe(false);
+  });
+});
+
+describe('timeLeft', () => {
+  it('이전일까지 일·시·분·초', () => {
+    expect(timeLeft(Date.parse('2026-12-21T21:46:15+09:00'))).toEqual({ days: 10, hours: 2, minutes: 13, seconds: 45 });
+  });
+
+  it('지났으면 0', () => {
+    expect(timeLeft(after)).toEqual({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   });
 });
 
