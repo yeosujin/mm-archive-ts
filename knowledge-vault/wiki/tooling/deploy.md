@@ -47,7 +47,7 @@ feature/develop 브랜치 푸시에는 개입하지 않는다.
 `mmemory.cloud`가 만료돼 `mmemory.date`로 옮긴다. 배포는 하나이고 `src/lib/domainMove.ts`가 접속 주소와 시각으로 화면을 고른다.
 
 - Vercel에는 새 도메인을 **추가만** 한다. 옛 도메인에 redirect를 걸면 안내 화면이 안 보인다
-- `?move=notice`, `?move=moved`로 미리 본다
+- `?move=notice|moved|early`로 미리 본다. 새 주소는 이전일(2027-01-01 0시 KST) 전까지 안내 화면만 보이고, 운영자는 `?move=open`으로 한 번 들어오면 그 기기에서 열린다
 - R2 주소: `cdn.mmemory.date`를 R2 버킷에 추가 → 이 코드 배포 → SQL 실행 + `VITE_R2_PUBLIC_URL`(Vercel·GitHub Secrets) 변경. 기존 `cdn.mmemory.cloud`는 만료 때까지 둔다
 - 옛 도메인이 만료되면 `domainMove.ts`, `MovedScreen.tsx`, `domain-move.css`와 호출부를 지운다
 

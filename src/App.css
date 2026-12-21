@@ -4872,40 +4872,96 @@ color: white;
 
 /* ============ 하단 탭 ============ */
 .app--tabbed {
-  --bottom-tabs-h: calc(3.5rem + env(safe-area-inset-bottom));
+  /* 떠 있는 바(46px) + 아래 간격 + 콘텐츠와 띄우는 여백 */
+  --tabs-gap: calc(0.625rem + env(safe-area-inset-bottom));
+  --bottom-tabs-h: calc(2.875rem + var(--tabs-gap) + 0.75rem);
   padding-bottom: var(--bottom-tabs-h);
 }
 
 .bottom-tabs {
   position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: var(--tabs-gap);
   z-index: 100;
   display: flex;
-  height: var(--bottom-tabs-h);
-  padding: 0 0.5rem env(safe-area-inset-bottom);
-  background: var(--bg-card);
-  border-top: 1px solid var(--border);
+  height: 2.875rem;
+  padding: 0.25rem;
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.7);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 4px 16px rgba(42, 58, 106, 0.15);
+}
+
+.dark .bottom-tabs {
+  background: rgba(26, 26, 36, 0.7);
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
 .bottom-tab {
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-  font-weight: 500;
+  gap: 1px;
+  border-radius: 1.25rem;
+  color: var(--text-muted);
+  font-size: 0.59rem;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 선택: 진한 글자. 배경은 알약(.bottom-tabs-pill)이 탭 사이를 미끄러지며 깐다 */
+.bottom-tab { position: relative; z-index: 1; }
+
 .bottom-tab.active {
-  color: var(--accent);
+  color: #4f6fe0;
   font-weight: 800;
+}
+
+.dark .bottom-tab.active { color: #a9c4ff; }
+
+.bottom-tab.active svg { animation: tab-pop 0.38s cubic-bezier(0.34, 1.6, 0.5, 1); }
+
+@keyframes tab-pop {
+  0% { transform: scale(0.8); }
+  100% { transform: scale(1); }
+}
+
+.bottom-tabs { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+
+.bottom-tabs-pill {
+  position: absolute;
+  top: 0.25rem;
+  bottom: 0.25rem;
+  left: 0.25rem;
+  width: calc((100% - 0.5rem) / var(--n));
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(167, 139, 250, 0.22));
+  transform: translateX(calc(var(--pos) * 100%));
+  transition: transform 0.34s cubic-bezier(0.34, 1.35, 0.5, 1), opacity 0.2s;
+  pointer-events: none;
+}
+
+.bottom-tabs-pill[data-hidden='true'] { opacity: 0; }
+
+.dark .bottom-tabs-pill {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(167, 139, 250, 0.26));
+}
+
+/* 드래그 중엔 손가락을 바로 따라간다 */
+.bottom-tabs.is-dragging .bottom-tabs-pill { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bottom-tabs-pill { transition: none; }
+  .bottom-tab.active svg { animation: none; }
 }
 
 .app--tabbed .back-to-top {
